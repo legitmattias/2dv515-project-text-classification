@@ -1,3 +1,3 @@
 [tool.pylint.messages_control]
-# Allow X, y as valid names (ML convention for features/labels)
-good-names = ["X", "y", "i", "j", "k", "f"]
+# Allow X, y, X_vec as valid names (ML convention for features/labels)
+good-names = ["X", "y", "X_vec", "i", "j", "k", "f"]
