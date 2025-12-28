@@ -8,6 +8,11 @@ from sklearn.model_selection import cross_val_score
 from sklearn.pipeline import Pipeline
 
 
+def _get_vectorizer(use_tfidf):
+    """Return a fresh vectorizer instance."""
+    return TfidfVectorizer() if use_tfidf else CountVectorizer()
+
+
 def train_and_evaluate(X, y, use_tfidf=False):
     """
     Train classifiers and evaluate on training data.
@@ -21,7 +26,7 @@ def train_and_evaluate(X, y, use_tfidf=False):
         Dictionary with classifier names and their accuracies
     """
     # Convert text to vectors
-    vectorizer = TfidfVectorizer() if use_tfidf else CountVectorizer()
+    vectorizer = _get_vectorizer(use_tfidf)
     X_vec = vectorizer.fit_transform(X)
 
     results = {}
@@ -58,16 +63,13 @@ def cross_validate(X, y, folds=10, use_tfidf=False):
     Returns:
         Dictionary with classifier names and (mean, std) tuples
     """
-    # Pipeline keeps vectorizer + classifier together
-    vectorizer = TfidfVectorizer() if use_tfidf else CountVectorizer()
-
     nb_pipeline = Pipeline([
-        ('vectorizer', vectorizer),
+        ('vectorizer', _get_vectorizer(use_tfidf)),
         ('classifier', MultinomialNB())
     ])
 
     svc_pipeline = Pipeline([
-        ('vectorizer', TfidfVectorizer() if use_tfidf else CountVectorizer()),
+        ('vectorizer', _get_vectorizer(use_tfidf)),
         ('classifier', LinearSVC(max_iter=20000))
     ])
 
