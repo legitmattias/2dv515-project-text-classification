@@ -3,7 +3,7 @@
 from collections import Counter
 
 from src.data_loader import load_wikipedia_300
-from src.classifier import train_and_evaluate
+from src.classifier import train_and_evaluate, cross_validate
 
 
 def main():
@@ -26,6 +26,13 @@ def main():
 
     for name, accuracy in results.items():
         print(f"{name}: {accuracy:.2%}")
+
+    # Cross-validation
+    print("\n--- 10-Fold Cross-Validation (Bag-of-Words) ---")
+    cv_results = cross_validate(X, y, folds=10)
+
+    for name, (mean, std) in cv_results.items():
+        print(f"{name}: {mean:.2%} (+/- {std:.2%})")
 
 
 if __name__ == "__main__":

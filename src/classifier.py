@@ -4,6 +4,8 @@ from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.svm import LinearSVC
 from sklearn.metrics import accuracy_score
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import Pipeline
 
 
 def train_and_evaluate(X, y):
@@ -38,5 +40,40 @@ def train_and_evaluate(X, y):
     # Print vocabulary info
     vocab_size = len(vectorizer.get_feature_names_out())
     print(f"Vocabulary size: {vocab_size} unique words")
+
+    return results
+
+
+def cross_validate(X, y, folds=10):
+    """
+    Run cross-validation on both classifiers.
+
+    Args:
+        X: List of article texts
+        y: List of category labels
+        folds: Number of folds (default 10)
+
+    Returns:
+        Dictionary with classifier names and (mean, std) tuples
+    """
+    # Pipeline keeps vectorizer + classifier together
+    nb_pipeline = Pipeline([
+        ('vectorizer', CountVectorizer()),
+        ('classifier', MultinomialNB())
+    ])
+
+    svc_pipeline = Pipeline([
+        ('vectorizer', CountVectorizer()),
+        ('classifier', LinearSVC(max_iter=20000))
+    ])
+
+    results = {}
+
+    # Run cross-validation
+    nb_scores = cross_val_score(nb_pipeline, X, y, cv=folds)
+    results['MultinomialNB'] = (nb_scores.mean(), nb_scores.std())
+
+    svc_scores = cross_val_score(svc_pipeline, X, y, cv=folds)
+    results['LinearSVC'] = (svc_scores.mean(), svc_scores.std())
 
     return results
