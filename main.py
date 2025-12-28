@@ -20,19 +20,25 @@ def main():
     for category, count in sorted(counts.items()):
         print(f"  {category}: {count}")
 
-    # Train and evaluate classifiers
+    # Training accuracy (just for reference - overfitted)
     print("\n--- Training Accuracy (Bag-of-Words) ---")
     results = train_and_evaluate(X, y)
-
     for name, accuracy in results.items():
         print(f"{name}: {accuracy:.2%}")
 
-    # Cross-validation
-    print("\n--- 10-Fold Cross-Validation (Bag-of-Words) ---")
-    cv_results = cross_validate(X, y, folds=10)
+    # Cross-validation comparison: Bag-of-Words vs TF-IDF
+    print("\n--- 10-Fold Cross-Validation ---")
 
-    for name, (mean, std) in cv_results.items():
-        print(f"{name}: {mean:.2%} (+/- {std:.2%})")
+    bow_results = cross_validate(X, y, folds=10, use_tfidf=False)
+    tfidf_results = cross_validate(X, y, folds=10, use_tfidf=True)
+
+    print(f"{'Classifier':<15} {'Bag-of-Words':<20} {'TF-IDF':<20}")
+    print("-" * 55)
+
+    for name, (bow_mean, bow_std) in bow_results.items():
+        tfidf_mean, tfidf_std = tfidf_results[name]
+        print(f"{name:<15} {bow_mean:.2%} (+/- {bow_std:.2%})   "
+              f"{tfidf_mean:.2%} (+/- {tfidf_std:.2%})")
 
 
 if __name__ == "__main__":

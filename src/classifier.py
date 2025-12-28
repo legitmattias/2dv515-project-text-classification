@@ -1,6 +1,6 @@
 """Text classification using bag-of-words and ML classifiers."""
 
-from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.svm import LinearSVC
 from sklearn.metrics import accuracy_score
@@ -8,19 +8,20 @@ from sklearn.model_selection import cross_val_score
 from sklearn.pipeline import Pipeline
 
 
-def train_and_evaluate(X, y):
+def train_and_evaluate(X, y, use_tfidf=False):
     """
     Train classifiers and evaluate on training data.
 
     Args:
         X: List of article texts
         y: List of category labels
+        use_tfidf: Use TF-IDF instead of bag-of-words (default False)
 
     Returns:
         Dictionary with classifier names and their accuracies
     """
-    # Convert text to bag-of-words vectors
-    vectorizer = CountVectorizer()
+    # Convert text to vectors
+    vectorizer = TfidfVectorizer() if use_tfidf else CountVectorizer()
     X_vec = vectorizer.fit_transform(X)
 
     results = {}
@@ -44,7 +45,7 @@ def train_and_evaluate(X, y):
     return results
 
 
-def cross_validate(X, y, folds=10):
+def cross_validate(X, y, folds=10, use_tfidf=False):
     """
     Run cross-validation on both classifiers.
 
@@ -52,18 +53,21 @@ def cross_validate(X, y, folds=10):
         X: List of article texts
         y: List of category labels
         folds: Number of folds (default 10)
+        use_tfidf: Use TF-IDF instead of bag-of-words (default False)
 
     Returns:
         Dictionary with classifier names and (mean, std) tuples
     """
     # Pipeline keeps vectorizer + classifier together
+    vectorizer = TfidfVectorizer() if use_tfidf else CountVectorizer()
+
     nb_pipeline = Pipeline([
-        ('vectorizer', CountVectorizer()),
+        ('vectorizer', vectorizer),
         ('classifier', MultinomialNB())
     ])
 
     svc_pipeline = Pipeline([
-        ('vectorizer', CountVectorizer()),
+        ('vectorizer', TfidfVectorizer() if use_tfidf else CountVectorizer()),
         ('classifier', LinearSVC(max_iter=20000))
     ])
 
